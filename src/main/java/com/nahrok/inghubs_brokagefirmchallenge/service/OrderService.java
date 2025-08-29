@@ -14,6 +14,7 @@ import com.nahrok.inghubs_brokagefirmchallenge.repository.AssetRepository;
 import com.nahrok.inghubs_brokagefirmchallenge.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -50,10 +51,10 @@ public class OrderService {
 
     private CreateOrderLogicModel processRequest(CreateOrderRequest request) {
         AssetEntity assetEntity = getAssetFromRequest(request);
-        double cost = request.getSize();
+        BigDecimal cost = request.getSize();
         String exMsg = "Insufficient " + request.getAsset() + " balance";
         if (Side.BUY.equals(request.getSide())) {
-            cost *= request.getPrice();
+            cost = cost.multiply(request.getPrice());
             exMsg = "Insufficient TRY balance";
         }
         return new CreateOrderLogicModel(assetEntity, cost, exMsg);
@@ -70,7 +71,7 @@ public class OrderService {
     }
 
     private void validateBusiness(CreateOrderLogicModel model) {
-        if (model.getAsset().getUsableSize() < model.getCost()) {
+        if (model.getAsset().getUsableSize().compareTo(model.getCost()) < 0) {
             throw new InsufficientAssetException(model.getErrorMessage());
         }
     }
@@ -88,15 +89,14 @@ public class OrderService {
     }
 
     public void deleteOrder(DeleteOrderRequest request) {
-        orderRepository.findById(request.getOrderId()).ifPresent(order -> {
-            if (order.getStatus().equals(Status.PENDING)) {
-                orderRepository.delete(order);
-            }
+        orderRepository.findByIdAndStatus(request.getOrderId(), Status.PENDING).ifPresent(order -> {
+            order.setStatus(Status.CANCELED);
+            orderRepository.save(order);
         });
     }
 
     private void exchange(CreateOrderLogicModel model) {
-        model.getAsset().setUsableSize(model.getAsset().getUsableSize() - model.getCost());
+        model.getAsset().setUsableSize(model.getAsset().getUsableSize().subtract(model.getCost()));
         assetRepository.save(model.getAsset());
     }
 }

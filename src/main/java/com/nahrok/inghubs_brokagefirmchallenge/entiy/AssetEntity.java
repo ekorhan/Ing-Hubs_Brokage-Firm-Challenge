@@ -8,6 +8,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "assets")
 @Data
@@ -19,10 +21,10 @@ public class AssetEntity {
     private Long id;
     private Long customerId;
     private String assetName;
-    private Double size = 0d;
-    private Double usableSize = 0d;
+    private BigDecimal size = BigDecimal.ZERO;
+    private BigDecimal usableSize = BigDecimal.ZERO;
 
-    public AssetEntity(Long customerId, String assetName, Double size, Double usableSize) {
+    public AssetEntity(Long customerId, String assetName, BigDecimal size, BigDecimal usableSize) {
         this.customerId = customerId;
         this.assetName = assetName;
         this.size = size;

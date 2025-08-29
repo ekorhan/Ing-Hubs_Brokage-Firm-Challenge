@@ -10,9 +10,12 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+
 @Service
 @AllArgsConstructor
 public class AdminService {
+    public static final String MAIN_CURRENCY = "TRY";
 
     private final OrderRepository orderRepository;
 
@@ -34,21 +37,17 @@ public class AdminService {
                             order.getCustomerId(), order.getAssetName())
                     .orElse(new AssetEntity(order.getCustomerId(), order.getAssetName()));
 
-            boughtAsset.setSize(boughtAsset.getSize() + order.getSize());
-            boughtAsset.setUsableSize(boughtAsset.getUsableSize() + order.getSize());
+            boughtAsset.setSize(boughtAsset.getSize().add(order.getSize()));
+            boughtAsset.setUsableSize(boughtAsset.getUsableSize().add(order.getSize()));
 
-            if (boughtAsset.getId() == null) {
-                assetRepository.save(boughtAsset);
-            } else {
-                assetRepository.save(boughtAsset);
-            }
+            assetRepository.save(boughtAsset);
         } else {
-            AssetEntity tryAsset = assetRepository.findByCustomerIdAndAssetName(order.getCustomerId(), "TRY")
-                    .orElse(new AssetEntity(order.getCustomerId(), "TRY"));
+            AssetEntity tryAsset = assetRepository.findByCustomerIdAndAssetName(order.getCustomerId(), MAIN_CURRENCY)
+                    .orElse(new AssetEntity(order.getCustomerId(), MAIN_CURRENCY));
 
-            double totalRevenue = order.getSize() * order.getPrice();
-            tryAsset.setSize(tryAsset.getSize() + totalRevenue);
-            tryAsset.setUsableSize(tryAsset.getUsableSize() + totalRevenue);
+            BigDecimal totalRevenue = order.getSize().multiply(order.getPrice());
+            tryAsset.setSize(tryAsset.getSize().add(totalRevenue));
+            tryAsset.setUsableSize(tryAsset.getUsableSize().add(totalRevenue));
 
             assetRepository.save(tryAsset);
 
@@ -56,7 +55,7 @@ public class AdminService {
                             order.getCustomerId(), order.getAssetName())
                     .orElseThrow(() -> new RuntimeException("Asset not found"));
 
-            soldAsset.setSize(soldAsset.getSize() - order.getSize());
+            soldAsset.setSize(soldAsset.getSize().subtract(order.getSize()));
         }
 
         orderRepository.save(order);

@@ -10,6 +10,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,12 +26,12 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         List<AssetEntity> assets = new ArrayList<>();
-        assets.add(new AssetEntity(1L, "TRY", 1000.0, 1000.0));
-        assets.add(new AssetEntity(1L, "EUR", 1000.0, 1000.0));
-        assets.add(new AssetEntity(1L, "USD", 1000.0, 1000.0));
+        assets.add(new AssetEntity(1L, "TRY", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000)));
+        assets.add(new AssetEntity(1L, "EUR", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000)));
+        assets.add(new AssetEntity(1L, "USD", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000)));
 
-        assets.add(new AssetEntity(2L, "TRY", 1000.0, 1000.0));
-        assets.add(new AssetEntity(2L, "ING", 1000.0, 1000.0));
+        assets.add(new AssetEntity(2L, "TRY", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000)));
+        assets.add(new AssetEntity(2L, "ING", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000)));
         assetRepository.saveAll(assets);
 
         CustomerEntity customer = new CustomerEntity();

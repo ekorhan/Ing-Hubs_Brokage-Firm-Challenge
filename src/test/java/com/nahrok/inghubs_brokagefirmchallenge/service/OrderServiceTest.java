@@ -12,6 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -32,9 +33,9 @@ class OrderServiceTest {
     @Test
     void createBuyOrder_SufficientFunds_Success() {
         CreateOrderRequest request = new CreateOrderRequest(1L, "EUR", Side.BUY,
-                20, 50d);
+                BigDecimal.valueOf(20), BigDecimal.valueOf(50));
 
-        AssetEntity tryAsset = new AssetEntity(1L, "TRY", 1000d, 1000d);
+        AssetEntity tryAsset = new AssetEntity(1L, "TRY", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000));
 
         when(assetRepository.findByCustomerIdAndAssetName(1L, "TRY"))
                 .thenReturn(Optional.of(tryAsset));
@@ -45,9 +46,9 @@ class OrderServiceTest {
     @Test
     void createBuyOrder_InsufficientFunds_ThrowsException() {
         CreateOrderRequest request = new CreateOrderRequest(1L, "EUR", Side.BUY,
-                10, 150d);
+                BigDecimal.valueOf(10), BigDecimal.valueOf(150));
 
-        AssetEntity mainCurrency = new AssetEntity(1L, "TRY", 1000d, 1000d);
+        AssetEntity mainCurrency = new AssetEntity(1L, "TRY", BigDecimal.valueOf(1000), BigDecimal.valueOf(1000));
 
         when(assetRepository.findByCustomerIdAndAssetName(1L, mainCurrency.getAssetName()))
                 .thenReturn(Optional.of(mainCurrency));
